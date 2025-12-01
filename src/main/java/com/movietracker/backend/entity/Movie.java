@@ -25,6 +25,9 @@ public class Movie {
     @Column(name="omdb_id", length=20, unique=true)
     private String omdbId;
 
+    @Column(name="imdb_rating")
+    private String imdbRating;
+
     // 1:N (SQL define director_id em movie)
     @ManyToOne
     @JoinColumn(name = "director_id")
@@ -113,5 +116,13 @@ public class Movie {
 
     public void setReviews(Set<Review> reviews) {
         this.reviews = reviews;
+    }
+
+    public String getImdbRating() {
+        return imdbRating;
+    }
+
+    public void setImdbRating(String imdbRating) {
+        this.imdbRating = imdbRating;
     }
 }

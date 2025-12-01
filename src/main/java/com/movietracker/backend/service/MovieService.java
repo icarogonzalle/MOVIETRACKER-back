@@ -34,13 +34,34 @@ public class MovieService {
      */
     public List<MovieDTO> list(String q) {
         log.info("Listando filmes. Parâmetro de busca: {}", q);
-        List<Movie> movies = (q == null || q.isBlank())
-                ? movieRepository.findAll()
-                : movieRepository.findByTitleContainingIgnoreCase(q);
 
-        return movies.stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+        // 1. Sem filtro -> lista tudo do banco
+        if (q == null || q.isBlank()) {
+            List<Movie> all = movieRepository.findAll();
+            return all.stream()
+                    .map(this::toDTO)
+                    .collect(Collectors.toList());
+        }
+
+        // 2. Com filtro -> tenta achar no banco
+        List<Movie> movies = movieRepository.findByTitleContainingIgnoreCase(q);
+
+        if (!movies.isEmpty()) {
+            return movies.stream()
+                    .map(this::toDTO)
+                    .collect(Collectors.toList());
+        }
+
+        // 3. Não achou no banco -> tenta buscar na OMDb
+        log.info("Nenhum filme encontrado no banco para '{}'. Consultando OMDb...", q);
+
+        try {
+            MovieDTO fetched = findOrFetchMovie(q); // esse cara já salva no banco
+            return List.of(fetched);
+        } catch (ResourceNotFoundException e) {
+            log.warn("Filme '{}' não encontrado nem no banco nem na OMDb", q);
+            return List.of(); // front continua vendo lista vazia
+        }
     }
 
     /**
@@ -80,6 +101,7 @@ public class MovieService {
                     newMovie.setGenre(dto.getGenre());
                     newMovie.setPoster(dto.getPoster());
                     newMovie.setOmdbId(dto.getImdbId());
+                    newMovie.setImdbRating(dto.getImdbRating());
 
                     // 4. Salva no banco
                     Movie saved = movieRepository.save(newMovie);
@@ -106,6 +128,7 @@ public class MovieService {
                 m.getGenre(),
                 m.getPoster(),
                 m.getOmdbId(),
+                m.getImdbRating(),
                 (m.getDirector() != null ? m.getDirector().getName() : null),
                 actorNames
         );

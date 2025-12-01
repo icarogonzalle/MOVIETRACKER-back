@@ -15,6 +15,7 @@ public class MovieDTO {
         public String genre;
         public String poster;
         public String omdbId;
+        public String imdbRating;
         public String directorName;
         public Set<String> actors;
 

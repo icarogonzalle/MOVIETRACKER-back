@@ -14,6 +14,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())               // Desativa CSRF
+                .cors(cors -> {}) // IBNDICA AO SPRING PARA UISAR O CorsConfig.java
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().permitAll()               // Libera todas as rotas
                 )
